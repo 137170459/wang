@@ -1,0 +1,27 @@
+name: Sync PyAnnote Image to GHCR
+
+on:
+  workflow_dispatch:  # 允许手动触发
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull image from Docker Hub
+        run: |
+          docker pull pyannote/audio:4.0.0-gpu
+
+      - name: Tag image for GHCR
+        run: |
+          docker tag pyannote/audio:4.0.0-gpu ghcr.io/${{ github.repository_owner }}/pyannote-audio:4.0.0-gpu
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image to GHCR
+        run: |
+          docker push ghcr.io/${{ github.repository_owner }}/pyannote-audio:4.0.0-gpu
